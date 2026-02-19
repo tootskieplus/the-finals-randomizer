@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Finals Loadout Randomizer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: url('THE_FINALS8K.png') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: right;
+            align-items: center;
+            height: 90vh;
+            margin: 50px;
+            overflow-y: auto; /* OPTIMIZED: Changed from hidden to auto to allow scrolling on small screens */
+        }
+        .container {
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
+            background-color: rgba(29, 26, 32, 0.85); /* OPTIMIZED: Slightly darker for better contrast */
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.5);
+            color: #E5E6E8;
+            min-height: 500px;
+            overflow-y: auto; /* OPTIMIZED: Prevents content from being cut off */
+        }
+        h1 {
+            margin-top: 10px;
+        }
+        .loadout {
+            margin-top: 5px;
+        }
+        .loadout > div {
+            min-height: 120px;
+        }
+        img {
+            width: 100px;
+            height: auto;
+            border-radius: 5px; /* Added subtle rounding to images */
+        }
+        .btn {
+            margin: 10px;
+            padding: 10px 20px;
+            background-color: #F7BB2B;
+            color: #1D1A20; /* Dark text on yellow button for better readability */
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+        .btn:hover {
+            background-color: #F2A200;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .gadgets-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px; /* Increased gap for better spacing */
+            flex-wrap: wrap;
+        }
+        .gadgets-row > div {
+            text-align: center;
+            width: 120px; /* Fixed width to keep gadget names aligned */
+        }
+        h2, h3, p {
+            color: #E5E6E8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>The Finals Loadout Randomizer</h1>
+
+        <button class="btn" onclick="generateLoadout('light')">Light Build</button>
+        <button class="btn" onclick="generateLoadout('medium')">Medium Build</button>
+        <button class="btn" onclick="generateLoadout('heavy')">Heavy Build</button>
+
+        <div class="loadout">
+            <h2>Random Loadout:</h2>
+            <div id="specialization"></div>
+            <div id="weapon"></div>
+            <div id="gadgets"></div>
+        </div>
+    </div>
+
+    <script>
+        // Helper string for the base URL to keep code clean
+        const imgBase = 'https://mywikis-eu-wiki-media.s3.eu-central-2.wasabisys.com/thefinals/';
+
+        const loadouts = {
+            light: {
+                specializations: [
+                    { name: 'Cloaking Device', img: imgBase + 'Cloaking_Device_Rank_1.png' },
+                    { name: 'Evasive Dash', img: imgBase + 'Evasive_Dash_Rank_1.png' },
+                    { name: 'Grappling Hook', img: imgBase + 'Grappling_Hook_Rank_1.png' }
+                ],
+                weapons: [
+                    { name: '93R', img: imgBase + '93R_Rank_1.png' },
+                    { name: 'Dagger', img: imgBase + 'Dagger_Rank_1.png' },
+                    { name: 'LH1', img: imgBase + 'LH1_Rank_1.png' },
+                    { name: 'M11', img: imgBase + 'M11_Rank_1.png' },
+                    { name: 'M26 Matter', img: imgBase + 'M26_Matter_Rank_1.png' },
+                    { name: 'Recurve Bow', img: imgBase + 'Recurve_Bow_Rank_1.png' },
+                    { name: 'SH1900', img: imgBase + 'SH1900_Rank_1.png' },
+                    { name: 'SR-84', img: imgBase + 'SR-84_Rank_1.png' },
+                    { name: 'Sword', img: imgBase + 'Sword_Rank_1.png' },
+                    { name: 'Throwing Knives', img: imgBase + 'Throwing_Knives_Rank_1.png' },
+                    { name: 'V9S', img: imgBase + 'V9S_Rank_1.png' },
+                    { name: 'XP-54', img: imgBase + 'XP-54_Rank_1.png' }
+                ],
+                gadgets: [
+                    { name: 'Breach Charge', img: imgBase + 'Breach_Charge_Rank_1.png' },
+                    { name: 'Flashbang', img: imgBase + 'Flashbang_Rank_1.png' },
+                    { name: 'Frag Grenade', img: imgBase + 'Frag_Grenade_Rank_1.png' },
+                    { name: 'Gas Grenade', img: imgBase + 'Gas_Grenade_Rank_1.png' },
+                    { name: 'Gateway', img: imgBase + 'Gateway_Rank_1.png' },
+                    { name: 'Glitch Grenade', img: imgBase + 'Glitch_Grenade_Rank_1.png' },
+                    { name: 'Goo Grenade', img: imgBase + 'Goo_Grenade_Rank_1.png' },
+                    { name: 'Smoke Grenade', img: imgBase + 'Smoke_Grenade_Rank_1.png' },
+                    { name: 'Sonar Grenade', img: imgBase + 'Sonar_Grenade_Rank_1.png' },
+                    { name: 'Stun Gun', img: imgBase + 'Stun_Gun_Rank_1.png' },
+                    { name: 'Thermal Bore', img: imgBase + 'Thermal_Bore_Rank_1.png' },
+                    { name: 'Thermal Vision', img: imgBase + 'Thermal_Vision_Rank_1.png' },
+                    { name: 'Tracking Dart', img: imgBase + 'Tracking_Dart_Rank_1.png' }
+                ]
+            },
+            medium: {
+                specializations: [
+                    { name: 'Healing Beam', img: imgBase + 'Healing_Beam_Rank_1.png' },
+                    { name: 'Guardian Turret', img: imgBase + 'Guardian_Turret_Rank_1.png' },
+                    { name: 'Dematerializer', img: imgBase + 'Dematerializer_Rank_1.png' }
+                ],
+                weapons: [
+                    { name: 'AKM', img: imgBase + 'AKM_Rank_1.png' },
+                    { name: 'Dual Blades', img: imgBase + 'Dual_Blades_Rank_1.png' },
+                    { name: 'FAMAS', img: imgBase + 'FAMAS_Rank_1.png' },
+                    { name: 'FCAR', img: imgBase + 'FCAR_Rank_1.png' },
+                    { name: 'Model 1887', img: imgBase + 'Model_1887_Rank_1.png' },
+                    { name: 'R.357', img: imgBase + 'R357_Rank_1.png' },
+                    { name: 'Riot Shield', img: imgBase + 'Riot_Shield_Rank_1.png' }
+                ],
+                gadgets: [
+                    { name: 'APS Turret', img: imgBase + 'APS_Turret_Rank_1.png' },
+                    { name: 'Data Reshaper', img: imgBase + 'Data_Reshaper_Rank_1.png' },
+                    { name: 'Defibrillator', img: imgBase + 'Defibrillator_Rank_1.png' },
+                    { name: 'Explosive Mine', img: imgBase + 'Explosive_Mine_Rank_1.png' },
+                    { name: 'Flashbang', img: imgBase + 'Flashbang_Rank_1.png' },
+                    { name: 'Frag Grenade', img: imgBase + 'Frag_Grenade_Rank_1.png' },
+                    { name: 'Gas Grenade', img: imgBase + 'Gas_Grenade_Rank_1.png' },
+                    { name: 'Gas Mine', img: imgBase + 'Gas_Mine_Rank_1.png' },
+                    { name: 'Glitch Trap', img: imgBase + 'Glitch_Trap_Rank_1.png' },
+                    { name: 'Goo Grenade', img: imgBase + 'Goo_Grenade_Rank_1.png' },
+                    { name: 'Jump Pad', img: imgBase + 'Jump_Pad_Rank_1.png' },
+                    { name: 'Zipline', img: imgBase + 'Zipline_Rank_1.png' }
+                ]
+            },
+            heavy: {
+                specializations: [
+                    { name: 'Charge \'N\' Slam', img: imgBase + 'Charge_N_Slam_Rank_1.png' },
+                    { name: 'Goo Gun', img: imgBase + 'Goo_Gun_Rank_1.png' },
+                    { name: 'Mesh Shield', img: imgBase + 'Mesh_Shield_Rank_1.png' },
+                    { name: 'Winch Claw', img: imgBase + 'Winch_Claw_Rank_1.png' }
+                ],
+                weapons: [
+                    { name: 'Flamethrower', img: imgBase + 'Flamethrower_Rank_1.png' },
+                    { name: 'KS-23', img: imgBase + 'KS-23_Rank_1.png' },
+                    { name: 'Lewis Gun', img: imgBase + 'Lewis_Gun_Rank_1.png' },
+                    { name: 'M60', img: imgBase + 'M60_Rank_1.png' },
+                    { name: 'SA1216', img: imgBase + 'SA1216_Rank_1.png' },
+                    { name: 'Sledgehammer', img: imgBase + 'Sledgehammer_Rank_1.png' },
+                    { name: 'Spear', img: imgBase + 'Spear_Rank_1.png' }
+                ],
+                gadgets: [
+                    { name: 'Anti-Gravity Cube', img: imgBase + 'Anti-Gravity_Cube_Rank_1.png' },
+                    { name: 'Barricade', img: imgBase + 'Barricade_Rank_1.png' },
+                    { name: 'C4', img: imgBase + 'C4_Rank_1.png' },
+                    { name: 'Dome Shield', img: imgBase + 'Dome_Shield_Rank_1.png' },
+                    { name: 'Explosive Mine', img: imgBase + 'Explosive_Mine_Rank_1.png' },
+                    { name: 'Flashbang', img: imgBase + 'Flashbang_Rank_1.png' },
+                    { name: 'Frag Grenade', img: imgBase + 'Frag_Grenade_Rank_1.png' },
+                    { name: 'Gas Grenade', img: imgBase + 'Gas_Grenade_Rank_1.png' },
+                    { name: 'Goo Grenade', img: imgBase + 'Goo_Grenade_Rank_1.png' },
+                    { name: 'Pyro Mine', img: imgBase + 'Pyro_Mine_Rank_1.png' },
+                    { name: 'RPG-7', img: imgBase + 'RPG-7_Rank_1.png' }
+                ]
+            }
+        };
+
+        function generateLoadout(classType) {
+            // Safety check in case an invalid class is passed
+            if (!loadouts[classType]) return;
+
+            const loadout = loadouts[classType];
+
+            // Select specialization and weapon
+            const randomSpecialization = loadout.specializations[Math.floor(Math.random() * loadout.specializations.length)];
+            const randomWeapon = loadout.weapons[Math.floor(Math.random() * loadout.weapons.length)];
+            
+            // OPTIMIZED: Shuffle the gadgets array and slice the first 3. 
+            // This is cleaner and safer than a while loop.
+            const shuffledGadgets = [...loadout.gadgets].sort(() => 0.5 - Math.random());
+            const randomGadgets = shuffledGadgets.slice(0, 3);
+
+            // Update DOM
+            document.getElementById('specialization').innerHTML = `
+                <h3>Specialization: ${randomSpecialization.name}</h3>
+                <img src="${randomSpecialization.img}" alt="${randomSpecialization.name}" onerror="this.src='https://via.placeholder.com/100?text=No+Image'">
+            `;
+            document.getElementById('weapon').innerHTML = `
+                <h3>Weapon: ${randomWeapon.name}</h3>
+                <img src="${randomWeapon.img}" alt="${randomWeapon.name}" onerror="this.src='https://via.placeholder.com/100?text=No+Image'">
+            `;
+            document.getElementById('gadgets').innerHTML = `
+                <h3>Gadgets:</h3>
+                <div class="gadgets-row">
+                    ${randomGadgets.map(gadget => `
+                        <div>
+                            <img src="${gadget.img}" alt="${gadget.name}" onerror="this.src='https://via.placeholder.com/100?text=No+Image'">
+                            <p>${gadget.name}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
